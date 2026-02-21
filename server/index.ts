@@ -4,7 +4,7 @@ import session from "express-session";
 import createMemoryStore from "memorystore";
 import connectPgSimple from "connect-pg-simple";
 import path from "path";
-import { db } from "./db";
+import { db, pool } from "./db";
 import { registerRoutes } from "./routes";
 import { setupVite, log } from "./vite";
 import { initWebSocketServer } from "./websocket";
@@ -89,9 +89,7 @@ app.use(express.urlencoded({ extended: false }));
 // Use PostgreSQL session store in production, MemoryStore in development
 const sessionStore = process.env.NODE_ENV === "production"
   ? new PgStore({
-      conObject: {
-        connectionString: process.env.DATABASE_URL!,
-      },
+      pool,
       createTableIfMissing: true,
     })
   : new MemoryStore({

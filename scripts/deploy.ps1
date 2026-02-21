@@ -21,6 +21,8 @@ Write-Host "==> Step 2: Uploading to server..." -ForegroundColor Cyan
 ssh -i $SSH_KEY -o ConnectTimeout=30 $SSH_HOST "mkdir -p $REMOTE_PATH"
 scp -i $SSH_KEY -o ConnectTimeout=60 -r dist package.json package-lock.json "${SSH_HOST}:${REMOTE_PATH}/"
 if (Test-Path "shared") { scp -i $SSH_KEY -o ConnectTimeout=30 -r shared "${SSH_HOST}:${REMOTE_PATH}/" }
+if (Test-Path "ca.crt") { scp -i $SSH_KEY -o ConnectTimeout=30 ca.crt "${SSH_HOST}:${REMOTE_PATH}/" }
+if (Test-Path ".env") { scp -i $SSH_KEY -o ConnectTimeout=30 .env "${SSH_HOST}:${REMOTE_PATH}/" }
 if (Test-Path "migrations") { scp -i $SSH_KEY -o ConnectTimeout=30 -r migrations "${SSH_HOST}:${REMOTE_PATH}/" }
 if (Test-Path "drizzle.config.ts") { scp -i $SSH_KEY -o ConnectTimeout=30 drizzle.config.ts "${SSH_HOST}:${REMOTE_PATH}/" }
 
@@ -29,7 +31,8 @@ $remoteScript = @"
 command -v node >/dev/null || (curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs)
 command -v pm2 >/dev/null || npm install -g pm2
 cd $REMOTE_PATH
-[ -f .env ] || { echo 'NODE_ENV=production'; echo 'PORT=5000'; echo "SESSION_SECRET=$(openssl rand -hex 16)"; echo '# DATABASE_URL=postgresql://user:pass@host:5432/db?sslmode=require'; } > .env
+[ -f .env ] || { echo 'NODE_ENV=production'; echo 'PORT=5000'; echo "SESSION_SECRET=$(openssl rand -hex 16)"; echo '# DATABASE_URL=postgresql://user:pass@host:5432/db?sslmode=verify-full'; echo 'PGSSLROOTCERT=./ca.crt'; } > .env
+grep -q 'PGSSLROOTCERT' .env || echo 'PGSSLROOTCERT=./ca.crt' >> .env
 npm ci --omit=dev
 if grep -q '^DATABASE_URL=.\+@' .env 2>/dev/null; then
   pm2 restart falcon 2>/dev/null || pm2 start dist/index.js --name falcon
