@@ -23,34 +23,29 @@ jobs:
       - name: Build
         run: npm run build
 
-      - name: Setup SSH key
-        env:
-          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+      - name: Setup SSH
         run: |
+          sudo apt-get update && sudo apt-get install -y sshpass
           mkdir -p ~/.ssh
-          printf '%s\n' "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/deploy_key
-          chmod 600 ~/.ssh/deploy_key
-          ssh-keygen -y -f ~/.ssh/deploy_key > /dev/null || (echo "Key format invalid"; exit 1)
           ssh-keyscan -H 83.217.222.217 >> ~/.ssh/known_hosts
-
-      - name: Test SSH connection (debug)
-        continue-on-error: true
-        run: ssh -vvv -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no -o ConnectTimeout=10 root@83.217.222.217 "echo OK" 2>&1 | tail -50
 
       - name: Deploy to server
         env:
           REMOTE_PATH: /root/falcon
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
         run: |
-          ssh -i ~/.ssh/deploy_key -o StrictHostKeyChecking=no root@83.217.222.217 "mkdir -p $REMOTE_PATH"
-          scp -i ~/.ssh/deploy_key -r dist package.json package-lock.json root@83.217.222.217:$REMOTE_PATH/
-          [ -d shared ] && scp -i ~/.ssh/deploy_key -r shared root@83.217.222.217:$REMOTE_PATH/
-          [ -d migrations ] && scp -i ~/.ssh/deploy_key -r migrations root@83.217.222.217:$REMOTE_PATH/
-          [ -f drizzle.config.ts ] && scp -i ~/.ssh/deploy_key drizzle.config.ts root@83.217.222.217:$REMOTE_PATH/
-          [ -f ca.crt ] && scp -i ~/.ssh/deploy_key ca.crt root@83.217.222.217:$REMOTE_PATH/
+          sshpass -p "$SSH_PASSWORD" ssh -o StrictHostKeyChecking=no root@83.217.222.217 "mkdir -p $REMOTE_PATH"
+          sshpass -p "$SSH_PASSWORD" scp -o StrictHostKeyChecking=no -r dist package.json package-lock.json root@83.217.222.217:$REMOTE_PATH/
+          [ -d shared ] && sshpass -p "$SSH_PASSWORD" scp -o StrictHostKeyChecking=no -r shared root@83.217.222.217:$REMOTE_PATH/
+          [ -d migrations ] && sshpass -p "$SSH_PASSWORD" scp -o StrictHostKeyChecking=no -r migrations root@83.217.222.217:$REMOTE_PATH/
+          [ -f drizzle.config.ts ] && sshpass -p "$SSH_PASSWORD" scp -o StrictHostKeyChecking=no drizzle.config.ts root@83.217.222.217:$REMOTE_PATH/
+          [ -f ca.crt ] && sshpass -p "$SSH_PASSWORD" scp -o StrictHostKeyChecking=no ca.crt root@83.217.222.217:$REMOTE_PATH/
 
       - name: Setup and restart on server
+        env:
+          SSH_PASSWORD: ${{ secrets.SSH_PASSWORD }}
         run: |
-          ssh -i ~/.ssh/deploy_key root@83.217.222.217 'bash -s' << 'REMOTE'
+          sshpass -p "$SSH_PASSWORD" ssh -o StrictHostKeyChecking=no root@83.217.222.217 'bash -s' << 'REMOTE'
           command -v node >/dev/null || (curl -fsSL https://deb.nodesource.com/setup_20.x | bash - && apt-get install -y nodejs)
           command -v pm2 >/dev/null || npm install -g pm2
           cd /root/falcon
