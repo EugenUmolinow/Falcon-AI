@@ -1,0 +1,146 @@
+/* Berry UI Kit - Global Styles for Falcon AI TMS */
+
+/* Button styles from Berry */
+button {
+  text-transform: capitalize;
+}
+
+/* Custom Input styles from Berry (adapted for Joy UI) */
+.custom-input {
+  margin-top: 0.25rem;
+  margin-bottom: 0.25rem;
+}
+
+.custom-input label {
+  top: 23px;
+  left: 0;
+  color: var(--joy-palette-neutral-500);
+}
+
+.custom-input label[data-shrink="false"] {
+  top: 5px;
+}
+
+.custom-input input {
+  padding: 30.5px 14px 11.5px !important;
+}
+
+.custom-input legend {
+  display: none;
+}
+
+.custom-input fieldset {
+  top: 0;
+}
+
+/* Main Content styles from Berry */
+.main-content {
+  background-color: var(--joy-palette-background-level1);
+  width: 100%;
+  min-height: calc(100vh - 88px);
+  flex-grow: 1;
+  padding: 20px;
+  margin-top: 88px;
+  margin-right: 20px;
+  border-radius: 8px;
+}
+
+/* Menu Caption styles from Berry */
+.menu-caption {
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: var(--joy-palette-neutral-900);
+  padding: 6px;
+  text-transform: capitalize;
+  margin-top: 10px;
+}
+
+.sub-menu-caption {
+  font-size: 0.6875rem;
+  font-weight: 500;
+  color: var(--joy-palette-text-secondary);
+  text-transform: capitalize;
+}
+
+/* Avatar styles from Berry */
+.common-avatar {
+  cursor: pointer;
+  border-radius: 8px;
+}
+
+.small-avatar {
+  width: 22px;
+  height: 22px;
+  font-size: 1rem;
+}
+
+.medium-avatar {
+  width: 34px;
+  height: 34px;
+  font-size: 1.2rem;
+}
+
+.large-avatar {
+  width: 44px;
+  height: 44px;
+  font-size: 1.5rem;
+}
+
+/* Card hover effect from Berry */
+.card-hover {
+  transition: box-shadow 0.3s ease-in-out;
+}
+
+.card-hover:hover {
+  box-shadow: 0 2px 14px 0 rgba(32, 40, 45, 0.08);
+}
+
+/* List item styles from Berry (adapted for Joy UI) */
+.list-item-button-selected {
+  background-color: var(--joy-palette-secondary-50);
+  color: var(--joy-palette-secondary-700);
+}
+
+.list-item-button-selected:hover {
+  background-color: var(--joy-palette-secondary-50);
+}
+
+.list-item-button-selected .list-item-icon {
+  color: var(--joy-palette-secondary-700);
+}
+
+/* Paper/Card styles from Berry */
+.paper-elevation-0 {
+  box-shadow: none;
+  background-image: none;
+}
+
+/* Border radius from Berry */
+.berry-rounded {
+  border-radius: 8px;
+}
+
+/* Text colors from Berry */
+.text-primary-berry {
+  color: var(--joy-palette-neutral-700);
+}
+
+.text-secondary-berry {
+  color: var(--joy-palette-neutral-500);
+}
+
+.text-hint-berry {
+  color: var(--joy-palette-neutral-100);
+}
+
+/* Divider from Berry */
+.divider-berry {
+  border-color: var(--joy-palette-neutral-200);
+}
+
+/* Berry card with rounded corners */
+.berry-card {
+  border-radius: 12px !important;
+  border: 1px solid var(--joy-palette-divider) !important;
+  transition: box-shadow 0.3s ease-in-out !important;
+}
